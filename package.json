@@ -1,6 +1,6 @@
 {
   "name": "@d4ario0/sri-wasm",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "SRI Ecuador electronic invoicing building blocks (clave de acceso, XAdES-BES signing, SOAP parsing) in Rust/wasm.",
   "license": "UNLICENSED",
   "repository": {

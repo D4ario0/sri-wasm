@@ -7,16 +7,21 @@
     "type": "git",
     "url": "git+https://github.com/D4ario0/sri-wasm.git"
   },
-  "type": "module",
-  "sideEffects": false,
   "files": [
     "pkg",
+    "js",
     "THIRD_PARTY.md"
   ],
+  "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": {
       "types": "./pkg/sri_wasm.d.ts",
       "default": "./pkg/sri_wasm.js"
+    },
+    "./urls": {
+      "types": "./js/sri_url.d.ts",
+      "default": "./js/sri_url.js"
     },
     "./sri_wasm_bg.wasm": "./pkg/sri_wasm_bg.wasm"
   },

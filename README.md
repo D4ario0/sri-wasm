@@ -21,25 +21,51 @@ Not yet: notas de crédito, other comprobantes, the RIDE (PDF), and validation a
 ## Usage
 
 ```ts
-import { initSync, readP12, prepareFactura, sriEndpoints, recepcionRequest, parseRecepcion } from "@d4ario0/sri-wasm";
+import {
+  initSync,
+  readP12,
+  prepareFactura,
+  recepcionRequest,
+  parseRecepcion,
+} from "@d4ario0/sri-wasm";
+import { SRI_URL } from "@d4ario0/sri-wasm/urls";
 import wasm from "@d4ario0/sri-wasm/sri_wasm_bg.wasm"; // a compiled WebAssembly.Module in Workers
 
 initSync({ module: wasm });
 
 const identity = readP12(p12Bytes, password, Date.now() / 1000);
 const key = await crypto.subtle.importKey(
-  "pkcs8", identity.privateKeyPkcs8, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-1" }, false, ["sign"],
+  "pkcs8",
+  identity.privateKeyPkcs8,
+  { name: "RSASSA-PKCS1-v1_5", hash: "SHA-1" },
+  false,
+  ["sign"],
 );
-const prepared = prepareFactura(JSON.stringify(factura), identity, "2026-10-21T20:15:00-05:00", "SHA-1");
+const prepared = prepareFactura(
+  JSON.stringify(factura),
+  identity,
+  "2026-10-21T20:15:00-05:00",
+  "SHA-1",
+);
 const signature = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, prepared.signedInfo);
 const signedXml = prepared.finish(new Uint8Array(signature));
 
-const { recepcion } = sriEndpoints(1); // 1 pruebas, 2 producción
-const res = await fetch(recepcion, { method: "POST", headers: { "Content-Type": "text/xml; charset=utf-8" }, body: recepcionRequest(signedXml) });
+const res = await fetch(SRI_URL.staging.recepcion, {
+  method: "POST",
+  headers: { "Content-Type": "text/xml; charset=utf-8" },
+  body: recepcionRequest(signedXml),
+});
 const { accion, mensajes } = parseRecepcion(await res.text()); // "consultar" | "reenviar" | "corregir"
 ```
 
 The factura's shape is the `FacturaInput` type in the package's `.d.ts`.
+
+SRI endpoints, as `SRI_URL` from `@d4ario0/sri-wasm/urls` (plain JS, no wasm load; `STAGING_SRI_URL` and `PROD_SRI_URL` in the Rust crate):
+
+|              | Pruebas (celcer)                                                                         | Producción (cel)                                                                      |
+| ------------ | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Recepción    | `https://celcer.sri.gob.ec/comprobantes-electronicos-ws/RecepcionComprobantesOffline`    | `https://cel.sri.gob.ec/comprobantes-electronicos-ws/RecepcionComprobantesOffline`    |
+| Autorización | `https://celcer.sri.gob.ec/comprobantes-electronicos-ws/AutorizacionComprobantesOffline` | `https://cel.sri.gob.ec/comprobantes-electronicos-ws/AutorizacionComprobantesOffline` |
 
 ## Building
 

@@ -7,7 +7,6 @@ import {
   prepareFactura,
   readP12,
   recepcionRequest,
-  sriEndpoints,
   validarClaveAcceso,
 } from "../../pkg/sri_wasm.js";
 
@@ -159,7 +158,6 @@ export function runtimeSuite(runtime: string, load: () => Promise<Fixtures>) {
         `<claveAccesoComprobante>${CLAVE}</claveAccesoComprobante>`,
       );
       expect(() => autorizacionRequest(CLAVE.slice(0, -1) + "0")).toThrow();
-      expect(sriEndpoints(1).recepcion).toMatch(/^https:\/\/celcer\.sri\.gob\.ec\//);
     });
 
     it("reads SRI responses into plain objects", () => {

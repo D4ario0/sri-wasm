@@ -7,13 +7,13 @@
 //!    seconds later (§7.4); answers with the authorization, or nothing yet.
 //!
 //! This module builds the request bodies and reads the responses. The caller
-//! POSTs them (`Content-Type: text/xml; charset=utf-8`) to [`endpoints`] and
-//! schedules retries; [`Accion`] says what the response calls for.
+//! POSTs them (`Content-Type: text/xml; charset=utf-8`) to [`STAGING_SRI_URL`]
+//! or [`PROD_SRI_URL`] and schedules retries; [`Accion`] says what the response calls for.
 
 use core::fmt;
 
 use crate::base64;
-use crate::clave::{Ambiente, ClaveAcceso, ClaveError};
+use crate::clave::{ClaveAcceso, ClaveError};
 use crate::xml_reader::{self, Node, XmlError};
 
 pub struct Endpoints {
@@ -21,20 +21,18 @@ pub struct Endpoints {
     pub autorizacion: &'static str,
 }
 
-/// §7.2. The `?wsdl` suffix in the ficha is for fetching the WSDL; requests go
-/// to the bare URL.
-pub fn endpoints(ambiente: Ambiente) -> Endpoints {
-    match ambiente {
-        Ambiente::Pruebas => Endpoints {
-            recepcion: "https://celcer.sri.gob.ec/comprobantes-electronicos-ws/RecepcionComprobantesOffline",
-            autorizacion: "https://celcer.sri.gob.ec/comprobantes-electronicos-ws/AutorizacionComprobantesOffline",
-        },
-        Ambiente::Produccion => Endpoints {
-            recepcion: "https://cel.sri.gob.ec/comprobantes-electronicos-ws/RecepcionComprobantesOffline",
-            autorizacion: "https://cel.sri.gob.ec/comprobantes-electronicos-ws/AutorizacionComprobantesOffline",
-        },
-    }
-}
+/// §7.2, celcer. The `?wsdl` suffix in the ficha is for fetching the WSDL;
+/// requests go to the bare URL. JS users get them from `js/sri_url.js`.
+pub const STAGING_SRI_URL: Endpoints = Endpoints {
+    recepcion: "https://celcer.sri.gob.ec/comprobantes-electronicos-ws/RecepcionComprobantesOffline",
+    autorizacion: "https://celcer.sri.gob.ec/comprobantes-electronicos-ws/AutorizacionComprobantesOffline",
+};
+
+/// §7.2, cel (producción).
+pub const PROD_SRI_URL: Endpoints = Endpoints {
+    recepcion: "https://cel.sri.gob.ec/comprobantes-electronicos-ws/RecepcionComprobantesOffline",
+    autorizacion: "https://cel.sri.gob.ec/comprobantes-electronicos-ws/AutorizacionComprobantesOffline",
+};
 
 const SOAP_ENV: &str = "http://schemas.xmlsoap.org/soap/envelope/";
 
@@ -320,17 +318,12 @@ mod tests {
     }
 
     #[test]
-    fn endpoints_per_ambiente() {
-        assert!(
-            endpoints(Ambiente::Pruebas)
-                .recepcion
-                .starts_with("https://celcer.sri.gob.ec/")
-        );
-        assert!(
-            endpoints(Ambiente::Produccion)
-                .autorizacion
-                .starts_with("https://cel.sri.gob.ec/")
-        );
+    fn js_urls_match() {
+        let js = include_str!("../js/sri_url.js");
+        for e in [STAGING_SRI_URL, PROD_SRI_URL] {
+            assert!(js.contains(&format!("\"{}\"", e.recepcion)));
+            assert!(js.contains(&format!("\"{}\"", e.autorizacion)));
+        }
     }
 
     // The samples below are the ficha técnica's own (v2.32, §7.2), verbatim

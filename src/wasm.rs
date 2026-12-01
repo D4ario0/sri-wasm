@@ -281,17 +281,6 @@ impl Obj {
     }
 }
 
-/// The recepción and autorización URLs for `ambiente` 1 (pruebas, celcer) or
-/// 2 (producción, cel).
-#[wasm_bindgen(js_name = sriEndpoints, unchecked_return_type = "SriEndpoints")]
-pub fn sri_endpoints(ambiente: u8) -> Result<JsValue, JsError> {
-    let e = sri::endpoints(Ambiente::from_codigo(ambiente).ok_or(js(ClaveError::Ambiente))?);
-    Ok(Obj::new()
-        .str("recepcion", e.recepcion)
-        .str("autorizacion", e.autorizacion)
-        .into_js())
-}
-
 /// The SOAP body for recepción (`validarComprobante`). Pass the string `finish`
 /// returned, unchanged. POST it with `Content-Type: text/xml; charset=utf-8`.
 #[wasm_bindgen(js_name = recepcionRequest)]
@@ -343,11 +332,6 @@ pub fn parse_autorizacion(
 
 #[wasm_bindgen(typescript_custom_section)]
 const SRI_TYPES: &str = r#"
-export interface SriEndpoints {
-  recepcion: string;
-  autorizacion: string;
-}
-
 /** One SRI message; `identificador` is the code in the ficha técnica's §10 tables. */
 export interface MensajeSri {
   identificador: string;

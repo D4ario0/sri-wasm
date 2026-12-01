@@ -1,0 +1,40 @@
+{
+  "name": "@d4ario0/sri-wasm",
+  "version": "0.1.0",
+  "description": "SRI Ecuador electronic invoicing building blocks (clave de acceso, XAdES-BES signing, SOAP parsing) in Rust/wasm.",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/D4ario0/sri-wasm.git"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "pkg",
+    "THIRD_PARTY.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./pkg/sri_wasm.d.ts",
+      "default": "./pkg/sri_wasm.js"
+    },
+    "./sri_wasm_bg.wasm": "./pkg/sri_wasm_bg.wasm"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "cargo build --target wasm32-unknown-unknown --release && wasm-bindgen --target web --remove-name-section --remove-producers-section --out-dir pkg target/wasm32-unknown-unknown/release/sri_wasm.wasm",
+    "test": "cargo test",
+    "test:workerd": "vp test run --project workerd",
+    "test:browser": "vp test run --project browser",
+    "prepack": "pnpm build"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.4.6",
+    "@cloudflare/workers-types": "5.20261019.1",
+    "@vitest/browser-playwright": "5.0.5",
+    "playwright": "^1.65.1",
+    "vite-plus": "1.3.0"
+  }
+}

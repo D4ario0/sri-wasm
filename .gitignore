@@ -1,0 +1,4 @@
+/target
+/pkg
+/.vitest
+node_modules

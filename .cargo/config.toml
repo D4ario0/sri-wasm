@@ -1,0 +1,5 @@
+# The aes crate's smaller software backend for the wasm build: AES decrypts one
+# key per p12, so its speed does not matter. (The crate's docs still call this
+# `aes_compact`; 0.9 reads `aes_backend_soft = "compact"`.)
+[target.wasm32-unknown-unknown]
+rustflags = ['--cfg', 'aes_backend_soft="compact"']

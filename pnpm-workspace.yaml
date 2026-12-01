@@ -1,0 +1,13 @@
+allowBuilds:
+  esbuild: true
+  workerd: true
+minimumReleaseAge: 1440
+overrides:
+  # Both must match vite-plus's version: core is vite-plus's bundled Vite,
+  # and vitest must equal vite-plus's exact pin or two @vitest/* trees load.
+  vite: npm:@voidzero-dev/vite-plus-core@1.3.0
+  vitest: 5.0.5
+peerDependencyRules:
+  allowedVersions:
+    vite: "*"
+trustPolicy: no-downgrade

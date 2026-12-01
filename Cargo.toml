@@ -1,0 +1,32 @@
+[package]
+name = "sri-wasm"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Pure building blocks for SRI Ecuador electronic documents, compiled to wasm for Workers."
+license = "UNLICENSED"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+aes = "0.9"
+cbc = { version = "0.2", features = ["alloc"] }
+des = "0.9"
+hmac = "0.13"
+pbkdf2 = { version = "0.13", default-features = false, features = ["hmac"] }
+rc2 = "0.9"
+sha1 = "0.11"
+sha2 = "0.11"
+# Must equal the wasm-bindgen CLI version that builds pkg/.
+wasm-bindgen = "=0.2.130"
+
+[profile.release]
+# Size over speed: every run signs a handful of documents, and the module is
+# loaded on cold starts. Measured in README.md ("Size").
+opt-level = "z"
+lto = true
+codegen-units = 1
+
+[dev-dependencies]
+num-bigint = "0.4"

@@ -24,7 +24,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "cargo build --target wasm32-unknown-unknown --release && wasm-bindgen --target web --remove-name-section --remove-producers-section --out-dir pkg target/wasm32-unknown-unknown/release/sri_wasm.wasm",
+    "build": "cargo build --target wasm32-unknown-unknown --release --config \"target.wasm32-unknown-unknown.rustflags=['--remap-path-prefix=$HOME=~']\" && wasm-bindgen --target web --remove-name-section --remove-producers-section --out-dir pkg target/wasm32-unknown-unknown/release/sri_wasm.wasm",
     "test": "cargo test",
     "test:workerd": "vp test run --project workerd",
     "test:browser": "vp test run --project browser",

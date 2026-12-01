@@ -1,4 +1,4 @@
-<p align="center"><img src="banner.png" alt="sri-wasm" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/D4ario0/sri-wasm/main/banner.png" alt="sri-wasm" width="100%"></p>
 
 # @d4ario0/sri-wasm
 
